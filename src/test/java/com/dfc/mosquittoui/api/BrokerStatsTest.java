@@ -29,7 +29,7 @@ class BrokerStatsTest {
     @Test
     void whatTheBrokerSaysAndItsHistory() {
         await().atMost(SYS_INTERVAL).untilAsserted(() -> given().get("/api/broker/stats").then().statusCode(200)
-                .body("version", equalTo("2.1.2"))
+                .body("version", equalTo("2.1.4"))
                 .body("uptimeSeconds", notNullValue())
                 .body("connections", notNullValue())
                 .body("subscriptions", notNullValue())

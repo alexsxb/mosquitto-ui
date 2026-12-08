@@ -20,8 +20,8 @@
 #   /var/lib/mosquitto-ui/{state,shared,backups}                      data of the UI, the directory it shares with the agent
 set -euo pipefail
 
-MOSQUITTO_VERSION=2.1.2
-MOSQUITTO_SHA256=fd905380691ac65ea5a93779e8214941829e3d6e038d5edff9eac5fd74cbed02
+MOSQUITTO_VERSION=2.1.4
+MOSQUITTO_SHA256=ca30b26ccd3041c0e11fc407fe4f2e62bc445e8d8dea94a083cc60c09bd5ea30
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 # also as standalone/install.sh of the release
@@ -241,6 +241,17 @@ EOF
 fi
 if [ ! -f "$ETC/mosquitto.conf" ]; then
     install -m 644 "$HERE/standalone/mosquitto.conf" "$ETC/mosquitto.conf"
+elif ! grep -q '^[[:space:]]*check_retain_source' "$ETC/mosquitto.conf"; then
+    # Installed before Mosquitto 2.1.4: keeps retained messages going out as before (see standalone/mosquitto.conf)
+    say "check_retain_source false in $ETC/mosquitto.conf"
+    if grep -q '^# Managed by the UI' "$ETC/mosquitto.conf"; then
+        sed -i '0,/^# Managed by the UI/s//check_retain_source false\n\n&/' "$ETC/mosquitto.conf"
+    elif grep -q '^include_dir' "$ETC/mosquitto.conf"; then
+        sed -i '0,/^include_dir/s//check_retain_source false\n\n&/' "$ETC/mosquitto.conf"
+    else
+        printf '\ncheck_retain_source false\n' >> "$ETC/mosquitto.conf"
+    fi
+    broker_changed=yes
 fi
 
 # --- services ------------------------------------------------------------------------------------------------------------

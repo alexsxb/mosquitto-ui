@@ -114,7 +114,7 @@ public class FakeGxResource implements QuarkusTestResourceLifecycleManager {
             Files.writeString(dir.resolve("server.key"), pem("PRIVATE KEY", key.getPrivate().getEncoded()));
             Files.setPosixFilePermissions(dir.resolve("server.key"), PosixFilePermissions.fromString("rw-r--r--"));
             Files.writeString(dir.resolve("mosquitto.conf"), "listener 8883\nallow_anonymous true\ncertfile /gx/server.crt\nkeyfile /gx/server.key\n");
-            device = new GenericContainer<>("eclipse-mosquitto:2.1.2-alpine")
+            device = new GenericContainer<>("eclipse-mosquitto:2.1.4-alpine")
                     .withNetwork(Network.SHARED)
                     .withCopyFileToContainer(MountableFile.forHostPath(dir), "/gx")
                     // in a loop, so that it can start again with a new certificate on the same port, see newCertificate

@@ -7,11 +7,11 @@ Applies from mosquitto-ui 0.25.0. Tested on Debian 12 and 13, Rocky Linux 9; Ubu
 
 | Service | What | Runs as |
 |---|---|---|
-| `mosquitto-ui-broker` | Mosquitto 2.1.2 with the agent (`agent.sh`), which checks and applies configurations, installs certificates and restarts the broker | agent as root, Mosquitto as `mosquitto` |
+| `mosquitto-ui-broker` | Mosquitto 2.1.4 with the agent (`agent.sh`), which checks and applies configurations, installs certificates and restarts the broker | agent as root, Mosquitto as `mosquitto` |
 | `mosquitto-ui` | the web UI (Java 21) | `mosquitto-ui` |
 
 Most distributions ship Mosquitto 2.0; the UI needs 2.1 (plugins, `persist_sqlite`). So the script builds
-Mosquitto 2.1.2 from source (same checksum as in the Docker image) into `/usr/local`, together with the two plugins of
+Mosquitto 2.1.4 from source (same checksum as in the Docker image) into `/usr/local`, together with the two plugins of
 mosquitto-ui. A Mosquitto package of the distribution stays untouched, but must not run on port 1883
 (`systemctl disable --now mosquitto`).
 

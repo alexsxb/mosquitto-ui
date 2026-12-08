@@ -45,7 +45,7 @@ class ResetTest {
         await().until(() -> given().get("/api/config").jsonPath().getBoolean("available"));
         String before = given().get("/api/config").jsonPath().getString("text");
         given().contentType(ContentType.JSON).body(Map.of("text", "sys_interval 44\n")).put("/api/config").then().statusCode(200);
-        given().contentType(ContentType.JSON).body(Map.of("name", "doomed", "address", "other:1883", "extraOptions", List.of(), "topics", List.of(Map.of("pattern", "t/#", "direction", "out", "qos", 0))))
+        given().contentType(ContentType.JSON).body(Map.of("name", "doomed", "address", "203.0.113.9:1883", "extraOptions", List.of(), "topics", List.of(Map.of("pattern", "t/#", "direction", "out", "qos", 0))))
                 .post("/api/bridges").then().statusCode(204);
         given().contentType(ContentType.JSON).body(Map.of("rolename", "reset-role", "allowwildcardsubs", true)).post("/api/roles").then().statusCode(204);
         given().contentType(ContentType.JSON).body(Map.of("groupname", "reset-group", "roles", List.of("reset-role"))).post("/api/groups").then().statusCode(204);

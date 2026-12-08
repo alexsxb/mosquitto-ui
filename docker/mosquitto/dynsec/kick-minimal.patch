@@ -1,8 +1,8 @@
 diff --git a/plugins/dynamic-security/clients.c b/plugins/dynamic-security/clients.c
-index 3a5ac57..6e1cffa 100644
+index 411ba03..92cbd19 100644
 --- a/plugins/dynamic-security/clients.c
 +++ b/plugins/dynamic-security/clients.c
-@@ -870,8 +870,12 @@ int dynsec_clients__process_modify(struct dynsec__data *data, struct mosquitto_c
+@@ -877,8 +877,12 @@ int dynsec_clients__process_modify(struct dynsec__data *data, struct mosquitto_c
  	dynsec__config_batch_save(data);
  	mosquitto_control_command_reply(cmd, NULL);
  
@@ -43,10 +43,10 @@ index 863425f..bd47d04 100644
  void dynsec__config_save(struct dynsec__data *data);
  void dynsec__config_batch_save(struct dynsec__data *data);
 diff --git a/plugins/dynamic-security/groups.c b/plugins/dynamic-security/groups.c
-index ec20102..fc6192d 100644
+index 41af248..17e0b91 100644
 --- a/plugins/dynamic-security/groups.c
 +++ b/plugins/dynamic-security/groups.c
-@@ -171,8 +171,10 @@ int dynsec_groups__process_add_role(struct dynsec__data *data, struct mosquitto_
+@@ -172,8 +172,10 @@ int dynsec_groups__process_add_role(struct dynsec__data *data, struct mosquitto_
  	dynsec__config_batch_save(data);
  	mosquitto_control_command_reply(cmd, NULL);
  
@@ -59,7 +59,7 @@ index ec20102..fc6192d 100644
  
  	return MOSQ_ERR_SUCCESS;
  }
-@@ -935,8 +937,10 @@ int dynsec_groups__process_remove_role(struct dynsec__data *data, struct mosquit
+@@ -952,8 +954,10 @@ int dynsec_groups__process_remove_role(struct dynsec__data *data, struct mosquit
  	dynsec__config_batch_save(data);
  	mosquitto_control_command_reply(cmd, NULL);
  
@@ -72,7 +72,7 @@ index ec20102..fc6192d 100644
  
  	admin_clientid = mosquitto_client_id(cmd->client);
  	admin_username = mosquitto_client_username(cmd->client);
-@@ -955,6 +959,7 @@ int dynsec_groups__process_modify(struct dynsec__data *data, struct mosquitto_co
+@@ -972,6 +976,7 @@ int dynsec_groups__process_modify(struct dynsec__data *data, struct mosquitto_co
  	struct dynsec__group *group = NULL;
  	struct dynsec__rolelist *rolelist = NULL;
  	bool have_text_name = false, have_text_description = false, have_rolelist = false;
@@ -80,7 +80,7 @@ index ec20102..fc6192d 100644
  	const char *str;
  	int rc;
  	int priority;
-@@ -1060,6 +1065,11 @@ int dynsec_groups__process_modify(struct dynsec__data *data, struct mosquitto_co
+@@ -1077,6 +1082,11 @@ int dynsec_groups__process_modify(struct dynsec__data *data, struct mosquitto_co
  		}
  	}
  
@@ -92,7 +92,7 @@ index ec20102..fc6192d 100644
  	/* Apply remaining changes to group, note that user changes are already applied */
  	if(have_text_name){
  		mosquitto_free(group->text_name);
-@@ -1082,7 +1092,9 @@ int dynsec_groups__process_modify(struct dynsec__data *data, struct mosquitto_co
+@@ -1100,7 +1110,9 @@ int dynsec_groups__process_modify(struct dynsec__data *data, struct mosquitto_co
  	mosquitto_control_command_reply(cmd, NULL);
  
  	/* Enforce any changes - kick any clients in the *new* group */

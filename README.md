@@ -82,7 +82,7 @@ would show the name mosquitto-ui to the other applications of the realm as well.
 
 ## Broker setup
 
-Requires Mosquitto 2.1 (the image tag is e.g. `2.1.2-alpine`). In `mosquitto.conf`:
+Requires Mosquitto 2.1 (the image tag is e.g. `2.1.4-alpine`). In `mosquitto.conf`:
 
 ```
 # The pages Sessions, Trace and Message rules; first, so that it sees every ACL check and every message
@@ -97,6 +97,10 @@ plugin /usr/lib/mosquitto_dynamic_security.so
 plugin_opt_config_file /mosquitto/data/dynamic-security.json
 # Only with the patched plugin of the broker image, see below
 plugin_opt_kick minimal
+
+# Retained messages go out even when their publisher may no longer publish them, as up to 2.1.2; from 2.1.3 on, without
+# this line, those of deleted clients, of bridges, imports and restores no longer go out
+check_retain_source false
 
 # Retained messages and sessions, written as they change (flushed every 5 seconds)
 persistence_location /mosquitto/data
@@ -561,7 +565,7 @@ not be 0; otherwise the dashboard says so and the rest of the UI keeps working. 
 Details: [docs/en/standalone.md](docs/en/standalone.md) (German: [docs/standalone.md](docs/standalone.md)).
 
 Each release has `mosquitto-ui-<version>.tar.gz` (`standalone/package.sh`): the UI, the agent and the sources of the plugins.
-`sudo ./install.sh` from the unpacked tarball installs two systemd services, `mosquitto-ui-broker` (Mosquitto 2.1.2 built from
+`sudo ./install.sh` from the unpacked tarball installs two systemd services, `mosquitto-ui-broker` (Mosquitto 2.1.4 built from
 source into `/usr/local`, run by the agent) and `mosquitto-ui` (Java 21), with settings in `/etc/mosquitto-ui` and data in
 `/var/lib/mosquitto` and `/var/lib/mosquitto-ui`. Log in with the [local login](#login) first, identity providers are set up on the page *Login*. The
 same command with a newer tarball updates; the broker only restarts when Mosquitto, the plugins or the agent changed.

@@ -48,7 +48,7 @@ class BridgeTest {
 
     @BeforeAll
     static void startUpstream() {
-        upstream = new GenericContainer<>("eclipse-mosquitto:2.1.2-alpine")
+        upstream = new GenericContainer<>("eclipse-mosquitto:2.1.4-alpine")
                 .withNetwork(Network.SHARED)
                 .withNetworkAliases("upstream")
                 .withCommand("mosquitto", "-c", "/mosquitto-no-auth.conf")
