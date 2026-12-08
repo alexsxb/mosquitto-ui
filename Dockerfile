@@ -4,11 +4,13 @@
 # With an application built beforehand (release.yml builds it in the CI job), the build stage is skipped:
 #   docker build --build-context quarkus-app=target/quarkus-app -t mosquitto-ui .
 
+# Java 25 in the image; the code is still compiled for Java 21 (maven.compiler.release), so the standalone install
+# and the GitHub workflows stay on 21.
 # Pinned by digest, so that a changed image under the same tag never ends up in a release. To take JDK updates:
-#   docker buildx imagetools inspect azul/zulu-openjdk-alpine:21-jre-headless-latest   (and 21-latest)
+#   docker buildx imagetools inspect azul/zulu-openjdk-alpine:25-jre-headless-latest   (and 25-latest)
 # and put the new digests here.
-ARG ZULU_JDK=azul/zulu-openjdk-alpine:21-latest@sha256:1e586f694eb3f0c3a39c5d60400f43cfd67fc38d8ddb0e567e448bf800c95b09
-ARG ZULU_JRE=azul/zulu-openjdk-alpine:21-jre-headless-latest@sha256:57daddcca2da1979666fb34ec300042cea52ef6ed3a4ee743c370a30e97fc411
+ARG ZULU_JDK=azul/zulu-openjdk-alpine:25-latest@sha256:fb1ef67cd3b2814b74f0ff4b8949fb0550fad3acddc268ed3415ca318b237531
+ARG ZULU_JRE=azul/zulu-openjdk-alpine:25-jre-headless-latest@sha256:af0974d32f62b5283b7972dd96ba19bc460d2452fe37679eb8ae93e9c1c8e93b
 
 # --- build -------------------------------------------------------------------------------------------------------
 FROM ${ZULU_JDK} AS build
