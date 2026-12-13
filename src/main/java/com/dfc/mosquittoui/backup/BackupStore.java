@@ -1,9 +1,10 @@
 package com.dfc.mosquittoui.backup;
 
+import tools.jackson.core.JacksonException;
 import com.dfc.mosquittoui.notify.NotificationStore.MailSecurity;
 import com.dfc.mosquittoui.security.PrivateFiles;
 import com.dfc.mosquittoui.security.SecretCipher;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -139,8 +140,8 @@ public class BackupStore {
             copy.targets = state.targets;
             copy.jobs = state.jobs;
             return mapper.writeValueAsString(copy);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (JacksonException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -152,8 +153,8 @@ public class BackupStore {
             restored.nextId = Math.max(restored.nextId, state.nextId);
             state = restored;
             save();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (JacksonException e) {
+            throw new IllegalStateException(e);
         }
     }
 

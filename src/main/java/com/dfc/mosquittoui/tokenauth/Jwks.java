@@ -1,7 +1,7 @@
 package com.dfc.mosquittoui.tokenauth;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URI;
@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.core.JacksonException;
 
 /** The public keys of an identity provider: its discovery document, then its JWKS, as PEM for the plugin of the broker. */
 public final class Jwks {
@@ -60,10 +61,10 @@ public final class Jwks {
     static List<Key> fetch(ObjectMapper mapper, String issuer) throws IOException {
         URI discovery = URI.create(issuer.replaceAll("/+$", "") + "/.well-known/openid-configuration");
         JsonNode configuration = get(mapper, discovery);
-        if (!issuer.equals(configuration.path("issuer").asText())) {
-            throw new IOException("The discovery document names another issuer: " + configuration.path("issuer").asText());
+        if (!issuer.equals(configuration.path("issuer").asString())) {
+            throw new IOException("The discovery document names another issuer: " + configuration.path("issuer").asString());
         }
-        String jwksUri = configuration.path("jwks_uri").asText("");
+        String jwksUri = configuration.path("jwks_uri").asString("");
         if (jwksUri.isEmpty()) {
             throw new IOException("The discovery document has no jwks_uri");
         }
@@ -97,7 +98,7 @@ public final class Jwks {
             JsonNode json;
             try {
                 json = mapper.readTree(trimmed);
-            } catch (IOException e) {
+            } catch (JacksonException e) {
                 throw new IllegalArgumentException("Not readable as JSON: " + e.getMessage().lines().findFirst().orElse(""));
             }
             JsonNode jwks = json.has("keys") ? json : mapper.createObjectNode().set("keys", mapper.createArrayNode().add(json));
@@ -161,17 +162,17 @@ public final class Jwks {
     static List<Key> keys(JsonNode jwks) {
         List<Key> keys = new ArrayList<>();
         for (JsonNode jwk : jwks.path("keys")) {
-            if ("enc".equals(jwk.path("use").asText())) {
+            if ("enc".equals(jwk.path("use").asString())) {
                 continue;
             }
             try {
-                PublicKey key = switch (jwk.path("kty").asText()) {
+                PublicKey key = switch (jwk.path("kty").asString()) {
                     case "RSA" -> KeyFactory.getInstance("RSA").generatePublic(new RSAPublicKeySpec(number(jwk, "n"), number(jwk, "e")));
                     case "EC" -> ec(jwk);
                     default -> null;
                 };
                 if (key != null) {
-                    keys.add(new Key(jwk.hasNonNull("kid") ? jwk.get("kid").asText() : null, pem(key)));
+                    keys.add(new Key(jwk.hasNonNull("kid") ? jwk.get("kid").asString() : null, pem(key)));
                 }
             } catch (GeneralSecurityException | IllegalArgumentException e) {
                 // a key that cannot be read is left out, the others still count
@@ -181,7 +182,7 @@ public final class Jwks {
     }
 
     private static PublicKey ec(JsonNode jwk) throws GeneralSecurityException {
-        String curve = CURVES.get(jwk.path("crv").asText());
+        String curve = CURVES.get(jwk.path("crv").asString());
         if (curve == null) {
             return null;
         }
@@ -192,7 +193,7 @@ public final class Jwks {
     }
 
     private static BigInteger number(JsonNode jwk, String name) {
-        String value = jwk.path(name).asText("");
+        String value = jwk.path(name).asString("");
         if (value.isEmpty()) {
             throw new IllegalArgumentException("No " + name);
         }

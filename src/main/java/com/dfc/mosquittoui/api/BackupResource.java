@@ -13,7 +13,7 @@ import com.dfc.mosquittoui.backup.BackupSection;
 import com.dfc.mosquittoui.backup.BackupSettingsService;
 import com.dfc.mosquittoui.backup.BackupTargetService;
 import com.dfc.mosquittoui.backup.crypto.Gpg;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;

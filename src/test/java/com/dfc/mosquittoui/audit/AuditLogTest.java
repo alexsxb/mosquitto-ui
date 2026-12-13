@@ -3,7 +3,8 @@ package com.dfc.mosquittoui.audit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.dfc.mosquittoui.api.Dtos.AuditEntry;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,7 +20,9 @@ class AuditLogTest {
 
     private AuditLog log() {
         AuditLog log = new AuditLog();
-        log.mapper = new ObjectMapper().findAndRegisterModules();
+        log.mapper = JsonMapper.builder()
+                .findAndAddModules()
+                .build();
         log.stateDir = directory;
         return log;
     }

@@ -7,7 +7,7 @@ import com.dfc.mosquittoui.api.Dtos.AclReason;
 import com.dfc.mosquittoui.api.Dtos.AclSource;
 import com.dfc.mosquittoui.api.Dtos.AclTest;
 import com.dfc.mosquittoui.api.Dtos.AclTestResult;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ public class AclTester {
         JsonNode client = anonymous ? null : dynsec.call(dynsec.command("getClient").put("username", test.username())).path("client");
         Map<String, JsonNode> roles = new HashMap<>();
         dynsec.call(dynsec.command("listRoles").put("verbose", true).put("count", -1).put("offset", 0)).path("roles")
-                .forEach(role -> roles.put(role.path("rolename").asText(), role));
+                .forEach(role -> roles.put(role.path("rolename").asString(), role));
 
         List<Source> sources = new ArrayList<>();
         // the order of acl.c: the roles of the client, then each group with its roles, all as the plugin sorted them
@@ -58,10 +58,10 @@ public class AclTester {
             addGroup(sources, service.anonymousGroup(), null, roles);
         } else {
             client.path("roles").forEach(role -> sources.add(source(null, null, role, roles)));
-            client.path("groups").forEach(group -> addGroup(sources, group.path("groupname").asText(), group.path("priority").asInt(NO_PRIORITY), roles));
+            client.path("groups").forEach(group -> addGroup(sources, group.path("groupname").asString(), group.path("priority").asInt(NO_PRIORITY), roles));
         }
 
-        String clientId = test.clientId() != null && !test.clientId().isEmpty() ? test.clientId() : anonymous ? null : client.path("clientid").asText(null);
+        String clientId = test.clientId() != null && !test.clientId().isEmpty() ? test.clientId() : anonymous ? null : client.path("clientid").asString(null);
         Identity identity = new Identity(anonymous ? null : test.username(), clientId);
         AccessDefaults defaults = service.access().defaults();
         return new AclTestResult(!anonymous && client.path("disabled").asBoolean(), List.of(
@@ -81,10 +81,10 @@ public class AclTester {
 
     /** ref: the role as the client or group names it, with its priority there. */
     private static Source source(String group, Integer groupPriority, JsonNode ref, Map<String, JsonNode> roles) {
-        String rolename = ref.path("rolename").asText();
+        String rolename = ref.path("rolename").asString();
         JsonNode role = roles.get(rolename);
         List<Acl> acls = new ArrayList<>();
-        role.path("acls").forEach(acl -> acls.add(new Acl(acl.path("acltype").asText(), acl.path("topic").asText(), acl.path("priority").asInt(), acl.path("allow").asBoolean())));
+        role.path("acls").forEach(acl -> acls.add(new Acl(acl.path("acltype").asString(), acl.path("topic").asString(), acl.path("priority").asInt(), acl.path("allow").asBoolean())));
         return new Source(group, groupPriority, rolename, ref.path("priority").asInt(NO_PRIORITY), role.path("allowwildcardsubs").asBoolean(true), acls);
     }
 

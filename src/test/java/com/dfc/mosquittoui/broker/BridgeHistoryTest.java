@@ -3,7 +3,8 @@ package com.dfc.mosquittoui.broker;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.nio.file.Path;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,9 @@ class BridgeHistoryTest {
 
     private BridgeHistory history() {
         BridgeHistory history = new BridgeHistory();
-        history.mapper = new ObjectMapper().findAndRegisterModules();
+        history.mapper = JsonMapper.builder()
+                .findAndAddModules()
+                .build();
         history.stateDir = directory;
         return history;
     }

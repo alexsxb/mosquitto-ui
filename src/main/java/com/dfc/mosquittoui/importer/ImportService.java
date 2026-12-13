@@ -1,5 +1,6 @@
 package com.dfc.mosquittoui.importer;
 
+import tools.jackson.core.JacksonException;
 import com.dfc.mosquittoui.api.Dtos.Acl;
 import com.dfc.mosquittoui.api.Dtos.AuthImportPlan;
 import com.dfc.mosquittoui.api.Dtos.AuthImportResult;
@@ -23,10 +24,10 @@ import com.dfc.mosquittoui.config.AgentException;
 import com.dfc.mosquittoui.config.BridgeException;
 import com.dfc.mosquittoui.config.BrokerAgent;
 import com.dfc.mosquittoui.config.ConfImportService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -169,9 +170,9 @@ public class ImportService {
             mapper.writerWithDefaultPrettyPrinter().writeValue(agent.dynsecCopy().toFile(), config);
             agent.call("dynsec-commit");
             dynsec.awaitConnected();
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             agent.call("dynsec-abort");
-            throw new UncheckedIOException(e);
+            throw new IllegalStateException(e);
         } catch (RuntimeException e) {
             agent.call("dynsec-abort");
             throw e;
@@ -181,7 +182,7 @@ public class ImportService {
     private int merge(ObjectNode config, List<ImportClient> clients, Plan plan) {
         ArrayNode roles = (ArrayNode) config.get("roles");
         Set<String> roleNames = new HashSet<>();
-        roles.forEach(role -> roleNames.add(role.path("rolename").asText()));
+        roles.forEach(role -> roleNames.add(role.path("rolename").asString()));
         int before = roleNames.size();
         AclFile acl = plan.acl();
 
@@ -208,9 +209,9 @@ public class ImportService {
         }
         if (!acl.anonymous.isEmpty()) {
             addRole(roles, roleNames, ANONYMOUS_ROLE, acl.anonymous);
-            String anonymousGroup = config.path("anonymousGroup").asText();
+            String anonymousGroup = config.path("anonymousGroup").asString();
             for (JsonNode group : config.path("groups")) {
-                if (group.path("groupname").asText().equals(anonymousGroup)) {
+                if (group.path("groupname").asString().equals(anonymousGroup)) {
                     ArrayNode groupRoles = group.has("roles") ? (ArrayNode) group.get("roles") : ((ObjectNode) group).putArray("roles");
                     groupRoles.addObject().put("rolename", ANONYMOUS_ROLE);
                 }

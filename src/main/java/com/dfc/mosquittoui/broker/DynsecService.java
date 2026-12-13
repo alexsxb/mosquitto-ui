@@ -14,10 +14,10 @@ import com.dfc.mosquittoui.api.Dtos.RoleCreate;
 import com.dfc.mosquittoui.api.Dtos.RoleUpdate;
 import com.dfc.mosquittoui.api.Dtos.RoleView;
 import com.dfc.mosquittoui.config.BrokerAgent;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -281,7 +281,7 @@ public class DynsecService {
         Set<String> allowed = new HashSet<>();
         dynsec.call(dynsec.command("getDefaultACLAccess")).path("acls").forEach(acl -> {
             if (acl.path("allow").asBoolean()) {
-                allowed.add(acl.path("acltype").asText());
+                allowed.add(acl.path("acltype").asString());
             }
         });
         return new AccessView(new AccessDefaults(allowed.contains("publishClientSend"), allowed.contains("publishClientReceive"), allowed.contains("subscribe"),
@@ -307,7 +307,7 @@ public class DynsecService {
     }
 
     public String anonymousGroup() {
-        return dynsec.call(dynsec.command("getAnonymousGroup")).path("group").path("groupname").asText();
+        return dynsec.call(dynsec.command("getAnonymousGroup")).path("group").path("groupname").asString();
     }
 
     // --- helpers ---
@@ -347,30 +347,30 @@ public class DynsecService {
     /** The plugin leaves out a priority it has not been given. */
     private static Map<String, Integer> priorities(JsonNode refs, String field) {
         Map<String, Integer> priorities = new LinkedHashMap<>();
-        refs.forEach(ref -> priorities.put(ref.path(field).asText(), ref.path("priority").asInt(NO_PRIORITY)));
+        refs.forEach(ref -> priorities.put(ref.path(field).asString(), ref.path("priority").asInt(NO_PRIORITY)));
         return priorities;
     }
 
     private ClientView toClient(JsonNode client) {
-        String username = client.path("username").asText();
+        String username = client.path("username").asString();
         List<String> addresses = new ArrayList<>();
-        client.path("connections").forEach(connection -> addresses.add(connection.path("address").asText()));
+        client.path("connections").forEach(connection -> addresses.add(connection.path("address").asString()));
         return new ClientView(username, text(client, "textname"), text(client, "textdescription"),
                 client.path("disabled").asBoolean(), names(client.path("roles"), "rolename"), priorities(client.path("roles"), "rolename"),
                 names(client.path("groups"), "groupname"), priorities(client.path("groups"), "groupname"), addresses, ownClient(username), logins.get(username));
     }
 
     private GroupView toGroup(JsonNode group, Set<String> locked, String anonymous) {
-        String groupname = group.path("groupname").asText();
+        String groupname = group.path("groupname").asString();
         return new GroupView(groupname, text(group, "textname"), text(group, "textdescription"),
                 names(group.path("roles"), "rolename"), priorities(group.path("roles"), "rolename"), names(group.path("clients"), "username"),
                 locked.contains(groupname), groupname.equals(anonymous));
     }
 
     private RoleView toRole(JsonNode role, Set<String> locked) {
-        String rolename = role.path("rolename").asText();
+        String rolename = role.path("rolename").asString();
         List<Acl> acls = new ArrayList<>();
-        role.path("acls").forEach(acl -> acls.add(new Acl(acl.path("acltype").asText(), acl.path("topic").asText(),
+        role.path("acls").forEach(acl -> acls.add(new Acl(acl.path("acltype").asString(), acl.path("topic").asString(),
                 acl.path("priority").asInt(), acl.path("allow").asBoolean())));
         return new RoleView(rolename, text(role, "textname"), text(role, "textdescription"),
                 role.path("allowwildcardsubs").asBoolean(true), acls, locked.contains(rolename));
@@ -382,12 +382,12 @@ public class DynsecService {
     }
 
     private static String text(JsonNode node, String field) {
-        return node.path(field).asText("");
+        return node.path(field).asString("");
     }
 
     private static List<String> names(JsonNode refs, String field) {
         List<String> names = new ArrayList<>();
-        refs.forEach(ref -> names.add(ref.path(field).asText()));
+        refs.forEach(ref -> names.add(ref.path(field).asString()));
         return names;
     }
 

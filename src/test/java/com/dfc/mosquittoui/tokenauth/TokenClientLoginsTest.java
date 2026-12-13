@@ -10,8 +10,8 @@ import com.dfc.mosquittoui.api.Dtos.MissingClient;
 import com.dfc.mosquittoui.broker.ClientLogins;
 import com.dfc.mosquittoui.tokenauth.TokenAuthService.TokenClient;
 import com.dfc.mosquittoui.tokenauth.TokenClientLogins.SeenTokenClient;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -55,7 +55,7 @@ class TokenClientLoginsTest {
                 return lost.contains(username) ? "blocked" : null;
             }
         };
-        logins.mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+        logins.mapper = new JsonMapper();
         logins.stateDir = dir;
     }
 

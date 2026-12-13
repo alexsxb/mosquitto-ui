@@ -1,7 +1,8 @@
 package com.dfc.mosquittoui.localauth;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.dfc.mosquittoui.security.PrivateFiles;
 import com.dfc.mosquittoui.security.SecretCipher;
 import io.quarkus.runtime.StartupEvent;
@@ -142,8 +143,8 @@ public class LocalUsers {
     public synchronized String export() {
         try {
             return load().isEmpty() ? null : mapper.writeValueAsString(new ArrayList<>(load().values()));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (JacksonException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -159,7 +160,7 @@ public class LocalUsers {
         try {
             stored = mapper.readValue(json, new TypeReference<List<StoredUser>>() {
             });
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("The UI users in the backup are not readable", e);
         }
         Map<String, StoredUser> changed = new TreeMap<>(load());

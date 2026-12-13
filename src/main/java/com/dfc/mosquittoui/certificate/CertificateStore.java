@@ -3,7 +3,7 @@ package com.dfc.mosquittoui.certificate;
 import com.dfc.mosquittoui.api.Dtos.CertificateSettings;
 import com.dfc.mosquittoui.security.PrivateFiles;
 import com.dfc.mosquittoui.security.SecretCipher;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;

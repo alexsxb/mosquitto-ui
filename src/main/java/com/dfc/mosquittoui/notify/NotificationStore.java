@@ -1,9 +1,10 @@
 package com.dfc.mosquittoui.notify;
 
+import tools.jackson.core.JacksonException;
 import com.dfc.mosquittoui.backup.BackupStore;
 import com.dfc.mosquittoui.security.PrivateFiles;
 import com.dfc.mosquittoui.security.SecretCipher;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -124,11 +125,7 @@ public class NotificationStore {
 
     /** The settings in plain JSON for a backup. What was reported stays behind, it is about this installation. */
     public synchronized String export() {
-        try {
-            return mapper.writeValueAsString(load().settings);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return mapper.writeValueAsString(load().settings);
     }
 
     /**
@@ -142,12 +139,8 @@ public class NotificationStore {
             takeOver();
             return;
         }
-        try {
-            load().settings = mapper.readValue(json, Settings.class);
-            save();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        load().settings = mapper.readValue(json, Settings.class);
+        save();
     }
 
     public synchronized void clear() {

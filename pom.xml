@@ -22,8 +22,8 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
-        <quarkus.platform.version>3.40.2</quarkus.platform.version>
-        <quinoa.version>2.9.3</quinoa.version>
+        <quarkus.platform.version>4.0.2</quarkus.platform.version>
+        <quinoa.version>4.0.1</quinoa.version>
         <acme4j.version>5.1.0</acme4j.version>
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>

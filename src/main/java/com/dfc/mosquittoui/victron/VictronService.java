@@ -6,8 +6,8 @@ import com.dfc.mosquittoui.api.Dtos.VictronPairing;
 import com.dfc.mosquittoui.config.BridgeException;
 import com.dfc.mosquittoui.config.BridgeService;
 import com.dfc.mosquittoui.config.VictronStore;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.net.PemTrustOptions;
@@ -166,10 +166,10 @@ public class VictronService {
                 throw new BridgeException("victron_unreachable", "The device answered with status " + status);
             }
             JsonNode answer = mapper.readTree(connection.getInputStream());
-            if (!answer.path("token_name").isTextual() || !answer.path("password").isTextual()) {
+            if (!answer.path("token_name").isString() || !answer.path("password").isString()) {
                 throw new BridgeException("victron_unreachable", "Unexpected answer of the device");
             }
-            return new Token(answer.get("token_name").asText(), answer.get("password").asText());
+            return new Token(answer.get("token_name").asString(), answer.get("password").asString());
         } catch (IOException | GeneralSecurityException e) {
             throw new BridgeException("victron_unreachable", "No connection to " + host + ": " + e.getMessage());
         }

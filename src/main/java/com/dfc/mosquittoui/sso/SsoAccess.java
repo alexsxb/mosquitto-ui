@@ -2,8 +2,8 @@ package com.dfc.mosquittoui.sso;
 
 import com.dfc.mosquittoui.sso.SsoStore.Allowed;
 import com.dfc.mosquittoui.sso.SsoStore.Provider;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -94,12 +94,12 @@ public class SsoAccess {
         Set<String> found = new HashSet<>();
         try {
             for (JsonNode org : pages("/user/orgs", token)) {
-                found.add(org.path("login").asText().toLowerCase(Locale.ROOT));
+                found.add(org.path("login").asString().toLowerCase(Locale.ROOT));
             }
             for (JsonNode team : pages("/user/teams", token)) {
-                String org = team.path("organization").path("login").asText().toLowerCase(Locale.ROOT);
+                String org = team.path("organization").path("login").asString().toLowerCase(Locale.ROOT);
                 found.add(org);
-                found.add(org + "/" + team.path("slug").asText().toLowerCase(Locale.ROOT));
+                found.add(org + "/" + team.path("slug").asString().toLowerCase(Locale.ROOT));
             }
         } catch (IOException e) {
             LOG.warnf("GitHub: could not read the organisations: %s", e.getMessage());

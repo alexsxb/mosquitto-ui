@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dfc.mosquittoui.api.Dtos.AccessDefaults;
 import com.dfc.mosquittoui.broker.DynsecService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -75,7 +75,7 @@ class TopicsTest {
                 if (line.startsWith("data:")) {
                     JsonNode batch = mapper.readTree(line.substring(5));
                     connected.set(batch.path("connected").asBoolean());
-                    batch.path("updates").forEach(update -> seen.put(update.path("topic").asText(), update));
+                    batch.path("updates").forEach(update -> seen.put(update.path("topic").asString(), update));
                 }
             }
         } catch (java.io.IOException e) {
@@ -84,11 +84,13 @@ class TopicsTest {
     }
 
     private void awaitValue(String topic, String value) {
-        await().atMost(Duration.ofSeconds(10)).until(() -> seen.containsKey(topic) && value.equals(seen.get(topic).path("value").asText()));
+        await().atMost(Duration.ofSeconds(10)).until(() -> seen.containsKey(topic) && value.equals(seen.get(topic).path("value").asString()));
     }
 
     @Test
     void worksWhenReceivingIsNotAllowedByDefault() throws Exception {
+        // the application may be up a moment before its connection to the broker
+        await().atMost(Duration.ofSeconds(20)).until(() -> given().get("/api/broker/status").jsonPath().getBoolean("connected"));
         AccessDefaults before = dynsec.access().defaults();
         given().contentType(ContentType.JSON).body(Map.of("username", "topics-device", "password", "topics-password", "roles", List.of("client"), "groups", List.of())).post("/api/clients");
         assertEquals(0, publish("-r", "-t", "topics/denied/one", "-m", "seen").getExitCode());
@@ -148,7 +150,7 @@ class TopicsTest {
             publish("-t", "topics/long", "-f", "/tmp/long");
             await().atMost(Duration.ofSeconds(10)).until(() -> seen.containsKey("topics/long"));
             assertTrue(seen.get("topics/long").path("cut").asBoolean());
-            assertEquals(8192, seen.get("topics/long").path("value").asText().length());
+            assertEquals(8192, seen.get("topics/long").path("value").asString().length());
 
             // publishing through the page, to the broker and back
             MosquittoResource.broker.execInContainer("sh", "-c", "mosquitto_sub -u topics-device -P topics-password -t topics/sent -C 1 -W 6 -v > /tmp/sent &");

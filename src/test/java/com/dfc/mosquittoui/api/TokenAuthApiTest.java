@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.dfc.mosquittoui.backup.ArchiveService;
 import com.dfc.mosquittoui.backup.ArchiveService.Archive;
 import com.dfc.mosquittoui.backup.BackupSection;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -172,7 +172,7 @@ class TokenAuthApiTest {
         JsonNode file = JSON.readTree(Files.readString(brokerFile()));
         assertTrue(file.path("enabled").asBoolean());
         assertTrue(file.path("reservedUsernames").toString().contains("\"admin\""), "the clients of dynamic security");
-        assertTrue(file.path("roles").get(0).path("rolename").asText().equals(ROLE));
+        assertTrue(file.path("roles").get(0).path("rolename").asString().equals(ROLE));
 
         String token = token("api-dev");
         await().atMost(Duration.ofSeconds(10)).until(() -> TokenAuthTest.allowed(token, "sensors/api-dev/x"));

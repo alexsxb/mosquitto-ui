@@ -289,7 +289,7 @@ class CertificateTest {
     @Order(31)
     void aCaThatWantsAnAccount() throws Exception {
         String config = PebbleResource.pebbleEab.copyFileFromContainer("test/config/pebble-config-external-account-bindings.json", in -> new String(in.readAllBytes()));
-        var keys = new com.fasterxml.jackson.databind.ObjectMapper().readTree(config).path("pebble").path("externalAccountMACKeys").properties().iterator().next();
+        var keys = new tools.jackson.databind.ObjectMapper().readTree(config).path("pebble").path("externalAccountMACKeys").properties().iterator().next();
         Map<String, Object> settings = settings("PDNS", fakeDns + "/pdns", List.of("example.test"), "EC");
         settings.put("directory", PebbleResource.directory(PebbleResource.pebbleEab));
 
@@ -298,7 +298,7 @@ class CertificateTest {
         given().get("/api/certificate").then().body("job.error", notNullValue());
 
         settings.put("eabKeyId", keys.getKey());
-        settings.put("eabHmacKey", keys.getValue().asText());
+        settings.put("eabHmacKey", keys.getValue().asString());
         save(settings);
         given().get("/api/certificate").then()
                 .body("sets[0].eabKeySet", equalTo(true))
@@ -388,7 +388,7 @@ class CertificateTest {
         BigInteger original = serial(MAIN);
         Map<String, Object> stored = new java.util.HashMap<>(settings);
         Path state = ConfigProvider.getConfig().getValue("mosquitto-ui.state-dir", Path.class);
-        Files.writeString(state.resolve("certificate.json"), new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(stored));
+        Files.writeString(state.resolve("certificate.json"), new tools.jackson.databind.ObjectMapper().writeValueAsString(stored));
         Files.copy(state.resolve("sets/" + id + "/fullchain.pem"), state.resolve("fullchain.pem"));
         Files.copy(state.resolve("sets/" + id + "/account.pem"), state.resolve("account.pem"));
         Files.delete(state.resolve("certificate-sets.json"));

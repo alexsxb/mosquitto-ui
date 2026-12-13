@@ -1,7 +1,7 @@
 package com.dfc.mosquittoui.sso;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import tools.jackson.core.JacksonException;
 
 /** The discovery document of a provider: to test the address on the page Login, and where to log out at the provider. */
 @ApplicationScoped
@@ -52,7 +53,7 @@ public class SsoDiscovery {
             }
             String error = strip(found).equals(base) ? null : "The provider calls itself " + found;
             return new Discovered(error == null, found, text(doc, "authorization_endpoint"), text(doc, "end_session_endpoint"), error);
-        } catch (IOException | IllegalArgumentException e) {
+        } catch ( JacksonException |IOException | IllegalArgumentException e) {
             return new Discovered(false, null, null, null, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -76,6 +77,6 @@ public class SsoDiscovery {
 
     private static String text(JsonNode doc, String name) {
         JsonNode node = doc.get(name);
-        return node == null || !node.isTextual() || node.asText().isBlank() ? null : node.asText();
+        return node == null || !node.isString() || node.asString().isBlank() ? null : node.asString();
     }
 }

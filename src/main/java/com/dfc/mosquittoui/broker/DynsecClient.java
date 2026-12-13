@@ -1,9 +1,9 @@
 package com.dfc.mosquittoui.broker;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
@@ -311,7 +311,7 @@ public class DynsecClient {
             // in order, and quick: the events are only appended
             try {
                 traceBatches.fire(new TraceBatch(mapper.readTree(message.payload().getBytes())));
-            } catch (IOException e) {
+            } catch (JacksonException e) {
                 LOG.warnf("Unreadable recording on %s: %s", topic, e.getMessage());
             } catch (RuntimeException e) {
                 LOG.warnf(e, "Recording on %s not taken", topic);
@@ -320,12 +320,12 @@ public class DynsecClient {
         }
         try {
             for (JsonNode response : mapper.readTree(message.payload().getBytes()).path("responses")) {
-                CompletableFuture<JsonNode> waiting = pending.get(response.path("correlationData").asText());
+                CompletableFuture<JsonNode> waiting = pending.get(response.path("correlationData").asString());
                 if (waiting != null) {
                     waiting.complete(response);
                 }
             }
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             LOG.warnf("Unreadable message on %s: %s", message.topicName(), e.getMessage());
         }
     }
@@ -378,7 +378,7 @@ public class DynsecClient {
                     .onFailure(response::completeExceptionally));
             JsonNode answer = response.get(config.timeout().toMillis(), TimeUnit.MILLISECONDS);
             if (answer.hasNonNull("error")) {
-                throw new DynsecException(answer.get("error").asText());
+                throw new DynsecException(answer.get("error").asString());
             }
             return answer.path("data");
         } catch (TimeoutException e) {
@@ -388,7 +388,7 @@ public class DynsecClient {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new BrokerUnavailableException("Interrupted");
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         } finally {
             pending.remove(correlationData);

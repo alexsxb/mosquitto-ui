@@ -1,5 +1,6 @@
 package com.dfc.mosquittoui.backup;
 
+import tools.jackson.core.JacksonException;
 import com.dfc.mosquittoui.audit.AuditLog;
 import com.dfc.mosquittoui.backup.crypto.Gpg;
 import com.dfc.mosquittoui.backup.crypto.PasswordEncryption;
@@ -15,11 +16,11 @@ import com.dfc.mosquittoui.importer.DbFile;
 import com.dfc.mosquittoui.importer.ImportService;
 import com.dfc.mosquittoui.notify.NotificationStore;
 import com.dfc.mosquittoui.security.SecretCipher;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
@@ -330,7 +331,7 @@ public class ArchiveService {
                 throw BackupException.validation("file", "The backup comes from a newer version of mosquitto-ui");
             }
             return new Archive(manifest, verify(entries), encrypted, entries);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw BackupException.validation("file", "The backup is damaged");
         }
     }
@@ -381,7 +382,7 @@ public class ArchiveService {
                     yield null;
                 }
             };
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw BackupException.validation("file", "The backup is damaged: " + section);
         }
     }
@@ -495,7 +496,7 @@ public class ArchiveService {
 
     private static JsonNode named(JsonNode list, String key, String name) {
         for (JsonNode node : list) {
-            if (name.equals(node.path(key).asText())) {
+            if (name.equals(node.path(key).asString())) {
                 return node;
             }
         }
@@ -510,7 +511,7 @@ public class ArchiveService {
             JsonNode own = named(current.path("clients"), "username", self);
             ArrayNode clients = backup.withArray("clients");
             for (int i = clients.size() - 1; i >= 0; i--) {
-                if (self.equals(clients.get(i).path("username").asText())) {
+                if (self.equals(clients.get(i).path("username").asString())) {
                     clients.remove(i);
                 }
             }
@@ -527,9 +528,9 @@ public class ArchiveService {
     /** The roles and groups of the own client have to exist in what is taken over. */
     private static void keepReferences(JsonNode client, String list, String key, ObjectNode from, ObjectNode to) {
         Set<String> present = new HashSet<>();
-        to.path(list).forEach(node -> present.add(node.path(key).asText()));
+        to.path(list).forEach(node -> present.add(node.path(key).asString()));
         for (JsonNode reference : client.path(list)) {
-            String name = reference.path(key).asText();
+            String name = reference.path(key).asString();
             JsonNode definition = named(from.path(list), key, name);
             if (present.add(name) && definition != null) {
                 to.withArray(list).add(definition);

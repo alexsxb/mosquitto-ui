@@ -17,7 +17,7 @@ import com.dfc.mosquittoui.broker.AclTester;
 import com.dfc.mosquittoui.broker.DynsecClient;
 import com.dfc.mosquittoui.broker.DynsecService;
 import com.dfc.mosquittoui.importer.ImportService;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -78,7 +78,7 @@ class AccessRulesTest {
 
     private List<String> names(String command, String list, String field) {
         List<String> names = new ArrayList<>();
-        dynsec.call(dynsec.command(command).put("verbose", true).put("count", -1).put("offset", 0)).path(list).forEach(item -> names.add(item.path(field).asText()));
+        dynsec.call(dynsec.command(command).put("verbose", true).put("count", -1).put("offset", 0)).path(list).forEach(item -> names.add(item.path(field).asString()));
         return names;
     }
 
@@ -546,7 +546,7 @@ class AccessRulesTest {
         json().body(Map.of("roles", List.of("keep-role"), "groups", List.of("keep-group-a", "keep-group-b"))).put("/api/clients/keep-prio").then().statusCode(204);
         json().body(Map.of("roles", List.of("keep-role"), "groups", List.of("keep-group-a"))).put("/api/clients/keep-prio").then().statusCode(204);
         ObjectNode groups = (ObjectNode) dynsec.call(dynsec.command("getClient").put("username", "keep-prio")).path("client");
-        assertEquals(List.of("keep-group-a"), groups.path("groups").findValuesAsText("groupname"));
+        assertEquals(List.of("keep-group-a"), groups.path("groups").findValuesAsString("groupname"));
         assertEquals(7, groups.path("groups").get(0).path("priority").asInt());
     }
 

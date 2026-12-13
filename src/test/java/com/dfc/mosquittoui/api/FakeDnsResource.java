@@ -1,7 +1,7 @@
 package com.dfc.mosquittoui.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -44,11 +44,11 @@ public class FakeDnsResource {
     @POST
     @Path("/acme-dns/update")
     public Map<String, String> update(@HeaderParam("X-Api-User") String user, @HeaderParam("X-Api-Key") String key, JsonNode request) throws Exception {
-        if (!KEY.equals(key) || !user.equals(request.get("subdomain").asText())) {
+        if (!KEY.equals(key) || !user.equals(request.get("subdomain").asString())) {
             throw new WebApplicationException(401);
         }
-        dns("/set-txt", Map.of("host", "_acme-challenge." + user + ".", "value", request.get("txt").asText()));
-        return Map.of("txt", request.get("txt").asText());
+        dns("/set-txt", Map.of("host", "_acme-challenge." + user + ".", "value", request.get("txt").asString()));
+        return Map.of("txt", request.get("txt").asString());
     }
 
     @GET
@@ -67,11 +67,11 @@ public class FakeDnsResource {
             throw new WebApplicationException(404);
         }
         JsonNode rrset = body.get("rrsets").get(0);
-        String name = rrset.get("name").asText();
+        String name = rrset.get("name").asString();
         dns("/clear-txt", Map.of("host", name));
-        if (rrset.get("changetype").asText().equals("REPLACE")) {
+        if (rrset.get("changetype").asString().equals("REPLACE")) {
             for (JsonNode record : rrset.get("records")) {
-                dns("/set-txt", Map.of("host", name, "value", record.get("content").asText().replace("\"", "")));
+                dns("/set-txt", Map.of("host", name, "value", record.get("content").asString().replace("\"", "")));
             }
         }
     }

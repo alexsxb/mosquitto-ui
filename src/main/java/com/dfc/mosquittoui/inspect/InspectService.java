@@ -9,8 +9,8 @@ import com.dfc.mosquittoui.broker.DynsecClient;
 import com.dfc.mosquittoui.broker.TraceBatch;
 import com.dfc.mosquittoui.tokenauth.TokenAuthService;
 import com.dfc.mosquittoui.tokenauth.TokenAuthService.TokenClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
@@ -147,7 +147,7 @@ public class InspectService {
     }
 
     private static String text(JsonNode node) {
-        return node.isTextual() ? node.asText() : null;
+        return node.isString() ? node.asString() : null;
     }
 
     /** What the message rules refused, as the plugin counts it: { loaded, error, content: [...], rate: [...] }. */
@@ -164,14 +164,14 @@ public class InspectService {
         for (JsonNode c : data.path("clients")) {
             List<SessionSubscription> subscriptions = new ArrayList<>();
             for (JsonNode s : c.path("subscriptions")) {
-                subscriptions.add(new SessionSubscription(s.path("topic").asText(), s.path("qos").asInt(), s.path("noLocal").asBoolean(),
+                subscriptions.add(new SessionSubscription(s.path("topic").asString(), s.path("qos").asInt(), s.path("noLocal").asBoolean(),
                         s.path("retainAsPublished").asBoolean(), s.has("identifier") ? s.get("identifier").asInt() : null));
             }
             subscriptions.sort(Comparator.comparing(SessionSubscription::topic));
-            String clientid = c.path("clientid").asText();
+            String clientid = c.path("clientid").asString();
             String kind = clientid.startsWith(DynsecClient.CLIENT_ID_PREFIX) ? "ui" : tokenIds.contains(clientid) ? "token" : "dynsec";
-            sessions.add(new Session(clientid, text(c.path("username")), text(c.path("address")), c.path("connected").asBoolean(), c.path("protocol").asText(),
-                    c.path("transport").asText(), c.path("keepalive").asInt(), c.path("cleanStart").asBoolean(), c.path("subscriptionCount").asInt(),
+            sessions.add(new Session(clientid, text(c.path("username")), text(c.path("address")), c.path("connected").asBoolean(), c.path("protocol").asString(),
+                    c.path("transport").asString(), c.path("keepalive").asInt(), c.path("cleanStart").asBoolean(), c.path("subscriptionCount").asInt(),
                     subscriptions, seconds(c.path("connectedAt")), seconds(c.path("offlineAt")), c.path("messagesIn").asLong(), c.path("messagesOut").asLong(),
                     c.path("bytesIn").asLong(), c.path("bytesOut").asLong(), seconds(c.path("lastIn")), seconds(c.path("lastOut")), c.path("dropped").asLong(),
                     kind));
@@ -334,7 +334,7 @@ public class InspectService {
 
     void onBatch(@Observes TraceBatch message) {
         JsonNode batch = message.batch();
-        String id = batch.path("id").asText();
+        String id = batch.path("id").asString();
         synchronized (this) {
             Trace trace = traces.get(id);
             List<TraceEvent> list = events.get(id);
@@ -346,7 +346,7 @@ public class InspectService {
                 if (list.size() >= trace.maxEvents()) {
                     break;
                 }
-                list.add(new TraceEvent(Instant.ofEpochMilli(e.path("at").asLong()), e.path("type").asText(), e.path("clientid").asText(),
+                list.add(new TraceEvent(Instant.ofEpochMilli(e.path("at").asLong()), e.path("type").asString(), e.path("clientid").asString(),
                         text(e.path("username")), text(e.path("address")), text(e.path("protocol")), e.has("keepalive") ? e.get("keepalive").asInt() : null,
                         e.has("cleanStart") ? e.get("cleanStart").asBoolean() : null, text(e.path("transport")), text(e.path("topic")),
                         e.has("qos") ? e.get("qos").asInt() : null, e.has("retain") ? e.get("retain").asBoolean() : null,

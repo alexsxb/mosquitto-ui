@@ -6,9 +6,9 @@ import com.dfc.mosquittoui.inspect.InspectService;
 import com.dfc.mosquittoui.notify.MailService;
 import com.dfc.mosquittoui.notify.Notice;
 import com.dfc.mosquittoui.security.PrivateFiles;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkus.runtime.StartupEvent;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -286,7 +286,7 @@ public class MessageRulesService {
             Files.createFile(temporary, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-r-----")));
             Files.writeString(temporary, text, StandardOpenOption.WRITE);
             Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         } catch (IOException e) {
             throw new IllegalStateException("Message rules not written for the broker: " + e.getMessage(), e);
@@ -303,12 +303,12 @@ public class MessageRulesService {
         List<RuleStats> stats = new ArrayList<>();
         for (String kind : List.of("content", "rate")) {
             for (JsonNode s : data.path(kind)) {
-                stats.add(new RuleStats(s.path("id").asText(), s.path("dropped").asLong(),
+                stats.add(new RuleStats(s.path("id").asString(), s.path("dropped").asLong(),
                         s.path("lastAt").isNumber() ? Instant.ofEpochSecond(s.path("lastAt").asLong()) : null,
-                        s.hasNonNull("lastClient") ? s.get("lastClient").asText() : null, s.hasNonNull("lastReason") ? s.get("lastReason").asText() : null));
+                        s.hasNonNull("lastClient") ? s.get("lastClient").asString() : null, s.hasNonNull("lastReason") ? s.get("lastReason").asString() : null));
             }
         }
-        return new RulesStatus(true, null, data.path("loaded").asBoolean(), data.hasNonNull("error") ? data.get("error").asText() : null, stats);
+        return new RulesStatus(true, null, data.path("loaded").asBoolean(), data.hasNonNull("error") ? data.get("error").asString() : null, stats);
     }
 
     /** Mails for the rules with alert that refused messages since the last look; the first look only takes the counts. */
@@ -364,7 +364,7 @@ public class MessageRulesService {
         }
         try {
             return mapper.writeValueAsString(rules);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -376,7 +376,7 @@ public class MessageRulesService {
         }
         try {
             update(mapper.readValue(json, MessageRules.class));
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Message rules in the backup are not readable", e);
         }
     }

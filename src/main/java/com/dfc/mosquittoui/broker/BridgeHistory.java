@@ -1,8 +1,8 @@
 package com.dfc.mosquittoui.broker;
 
 import com.dfc.mosquittoui.security.PrivateFiles;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
 
 /**
  * Since when bridges are in their state. The broker only tells the state, and this application restarts with every update, so the
@@ -46,7 +47,7 @@ public class BridgeHistory {
                     changes.putAll(mapper.readValue(Files.readString(file), new TypeReference<Map<String, Change>>() {
                     }));
                 }
-            } catch (IOException e) {
+            } catch (JacksonException | IOException e) {
                 LOG.warnf("States of the bridges not read: %s", e.getMessage());
             }
         }
@@ -59,7 +60,7 @@ public class BridgeHistory {
             changes().put(clientId, new Change(connected, old == null && retained ? null : now));
             try {
                 PrivateFiles.write(stateDir.resolve(FILE), mapper.writeValueAsString(changes()));
-            } catch (IOException e) {
+            } catch (JacksonException | IOException e) {
                 LOG.warnf("States of the bridges not saved: %s", e.getMessage());
             }
         }

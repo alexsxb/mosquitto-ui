@@ -10,8 +10,8 @@ import com.dfc.mosquittoui.broker.DynsecService;
 import com.dfc.mosquittoui.broker.TokenRejectionsChanged;
 import com.dfc.mosquittoui.security.PrivateFiles;
 import com.dfc.mosquittoui.security.SecretCipher;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.ObservesAsync;
@@ -261,13 +261,13 @@ public class TokenAuthService {
             List<TokenClient> clients = new ArrayList<>();
             for (var item : mapper.readTree(json)) {
                 List<String> roles = new ArrayList<>();
-                item.path("roles").forEach(role -> roles.add(role.asText()));
-                clients.add(new TokenClient(item.path("clientid").asText(), item.path("username").asText(), item.path("issuer").asText(),
-                        item.hasNonNull("sub") ? item.get("sub").asText() : null, item.hasNonNull("jti") ? item.get("jti").asText() : null,
-                        item.path("address").asText(), Instant.ofEpochSecond(item.path("expires").asLong()), roles));
+                item.path("roles").forEach(role -> roles.add(role.asString()));
+                clients.add(new TokenClient(item.path("clientid").asString(), item.path("username").asString(), item.path("issuer").asString(),
+                        item.hasNonNull("sub") ? item.get("sub").asString() : null, item.hasNonNull("jti") ? item.get("jti").asString() : null,
+                        item.path("address").asString(), Instant.ofEpochSecond(item.path("expires").asLong()), roles));
             }
             return clients;
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             LOG.warnf("Token login: unreadable list of clients: %s", e.getMessage());
             return null;
         }
@@ -286,19 +286,19 @@ public class TokenAuthService {
             List<TokenRejection> rejected = new ArrayList<>();
             for (var item : mapper.readTree(json)) {
                 rejected.add(new TokenRejection(Instant.ofEpochSecond(item.path("at").asLong()), item.path("count").asInt(1),
-                        item.path("clientid").asText(), item.path("address").asText(), text(item, "issuer"), text(item, "kid"),
+                        item.path("clientid").asString(), item.path("address").asString(), text(item, "issuer"), text(item, "kid"),
                         text(item, "username"), text(item, "sub"), text(item, "jti"), item.path("verified").asBoolean(),
-                        item.path("reason").asText()));
+                        item.path("reason").asString()));
             }
             return rejected;
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             LOG.warnf("Token login: unreadable list of rejected tokens: %s", e.getMessage());
             return List.of();
         }
     }
 
-    private static String text(com.fasterxml.jackson.databind.JsonNode item, String name) {
-        return item.hasNonNull(name) ? item.get(name).asText() : null;
+    private static String text(tools.jackson.databind.JsonNode item, String name) {
+        return item.hasNonNull(name) ? item.get(name).asString() : null;
     }
 
     /**
@@ -571,7 +571,7 @@ public class TokenAuthService {
                 signature.initSign(key.getPrivate());
                 signature.update(signed.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                 token = signed + "." + b64(signature.sign());
-            } catch (IOException | java.security.GeneralSecurityException e) {
+            } catch (JacksonException | java.security.GeneralSecurityException e) {
                 throw new IllegalStateException(e);
             }
             List<IssuedToken> all = new ArrayList<>(current(state.issued()));
@@ -679,7 +679,7 @@ public class TokenAuthService {
         State state;
         try {
             state = mapper.readValue(json, State.class);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Token login in the backup is not readable", e);
         }
         synchronized (this) {
@@ -820,7 +820,7 @@ public class TokenAuthService {
                 written = Files.getLastModifiedTime(target).toInstant();
             }
             writeError = null;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         } catch (IOException e) {
             writeError = e.getMessage();

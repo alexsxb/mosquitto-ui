@@ -17,9 +17,9 @@ import com.dfc.mosquittoui.config.BridgeException;
 import com.dfc.mosquittoui.config.BridgeService;
 import com.dfc.mosquittoui.config.ConfigService;
 import com.dfc.mosquittoui.notify.NotificationStore;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
@@ -103,7 +103,7 @@ public class ResetService {
         JsonNode list = parent.path(field);
         if (list instanceof ArrayNode array) {
             for (int i = array.size() - 1; i >= 0; i--) {
-                if (!kept.test(array.get(i).path(key).asText())) {
+                if (!kept.test(array.get(i).path(key).asString())) {
                     array.remove(i);
                 }
             }
@@ -117,7 +117,7 @@ public class ResetService {
         Set<String> groups = new HashSet<>();
         dynsecService.listGroups().stream().filter(GroupView::locked).map(GroupView::groupname).forEach(groups::add);
         imports.editDynsecFile(file -> {
-            groups.add(file.path("anonymousGroup").asText());
+            groups.add(file.path("anonymousGroup").asString());
             keep(file, "clients", "username", broker.username()::equals);
             keep(file, "groups", "groupname", groups::contains);
             keep(file, "roles", "rolename", roles::contains);

@@ -1,9 +1,10 @@
 package com.dfc.mosquittoui.logs;
 
+import tools.jackson.core.JacksonException;
 import com.dfc.mosquittoui.broker.BrokerLogLine;
 import com.dfc.mosquittoui.broker.DynsecClient;
 import com.dfc.mosquittoui.security.PrivateFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
 import io.quarkus.scheduler.Scheduled;
@@ -121,7 +122,7 @@ public class BrokerLogService {
                 if (!line.isBlank()) {
                     try {
                         into.add(mapper.readValue(line, Stored.class));
-                    } catch (IOException e) {
+                    } catch (JacksonException e) {
                         // a line cut off by a crash: the others stay
                         LOG.debugf("Unreadable line in %s", file);
                     }

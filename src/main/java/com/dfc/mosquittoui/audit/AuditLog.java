@@ -2,7 +2,7 @@ package com.dfc.mosquittoui.audit;
 
 import com.dfc.mosquittoui.api.Dtos.AuditEntry;
 import com.dfc.mosquittoui.security.PrivateFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.Set;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
 
 /**
  * Who changed what, one JSON object per line, so that an entry costs one line and a crash at most the last one. Also in the log of the
@@ -68,7 +69,7 @@ public class AuditLog {
     private AuditEntry parse(String line) {
         try {
             return mapper.readValue(line, AuditEntry.class);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             LOG.warnf("Unreadable line in the audit log: %s", e.getMessage());
             return null;
         }

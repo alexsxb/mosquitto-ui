@@ -1,8 +1,9 @@
 package com.dfc.mosquittoui.sso;
 
+import tools.jackson.core.JacksonException;
 import com.dfc.mosquittoui.security.PrivateFiles;
 import com.dfc.mosquittoui.security.SecretCipher;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -121,12 +122,12 @@ public class SsoStore {
             return null;
         }
         try {
-            List<Provider> providers = mapper.readValue(mapper.writeValueAsString(s.providers), new com.fasterxml.jackson.core.type.TypeReference<List<Provider>>() {
+            List<Provider> providers = mapper.readValue(mapper.writeValueAsString(s.providers), new tools.jackson.core.type.TypeReference<List<Provider>>() {
             });
             providers.forEach(p -> p.denied = new ArrayList<>());
             return mapper.writeValueAsString(providers);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (JacksonException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -140,9 +141,9 @@ public class SsoStore {
         }
         List<Provider> providers;
         try {
-            providers = mapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Provider>>() {
+            providers = mapper.readValue(json, new tools.jackson.core.type.TypeReference<List<Provider>>() {
             });
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("The identity providers in the backup are not readable", e);
         }
         change(state -> {

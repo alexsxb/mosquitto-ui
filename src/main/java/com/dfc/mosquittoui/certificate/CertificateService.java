@@ -13,7 +13,7 @@ import com.dfc.mosquittoui.certificate.CertificateStore.StoredSet;
 import com.dfc.mosquittoui.config.AgentException;
 import com.dfc.mosquittoui.config.BrokerAgent;
 import com.dfc.mosquittoui.config.ConfigService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;

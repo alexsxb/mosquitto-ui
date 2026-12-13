@@ -1,17 +1,17 @@
 package com.dfc.mosquittoui.localauth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.dfc.mosquittoui.security.SecretCipher;
 import io.vertx.core.http.Cookie;
 import io.vertx.core.http.CookieSameSite;
 import io.vertx.ext.web.RoutingContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import tools.jackson.core.JacksonException;
 
 /**
  * The session of the local login: an encrypted cookie (AES-GCM with the secret key of SecretCipher) with the user, the version
@@ -65,7 +65,7 @@ public class LocalSessions {
     public String value(Content content) {
         try {
             return cipher.seal(mapper.writeValueAsString(content)).replace("enc:v1:", "");
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -82,7 +82,7 @@ public class LocalSessions {
                 return Optional.empty();
             }
             return Optional.of(content);
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // forged, from another key or broken
             return Optional.empty();
         }
