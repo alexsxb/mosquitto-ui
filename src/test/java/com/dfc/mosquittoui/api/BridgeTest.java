@@ -43,6 +43,8 @@ class BridgeTest {
     private static final String FILE = "/mosquitto/ui/conf.d/mosquitto-ui-bridges.conf";
     private static final String PASSWORD = "pa ss#wo=rd\"x";
     private static final Duration CONNECT = Duration.ofSeconds(40);
+    /** A bridge enabled again waits for its reconnect backoff (random, growing up to 30 s): 15 to 20 s here, over 40 s on slow CI runners. */
+    private static final Duration COMES_BACK = Duration.ofSeconds(90);
 
     static GenericContainer<?> upstream;
 
@@ -131,6 +133,26 @@ class BridgeTest {
     /** The admin of the plugin may not publish or subscribe to application topics. */
     private static final String[] DEVICE = {"-u", "device", "-P", "device-password"};
     private static final String[] ANONYMOUS = {};
+
+    private interface Steps {
+        void run() throws Exception;
+    }
+
+    /** On a failure, the logs of both brokers, to see what the bridge did. */
+    private static void withBrokerLogs(Steps steps) throws Exception {
+        try {
+            steps.run();
+        } catch (Exception | AssertionError e) {
+            System.err.println("--- log of the broker under test ---\n" + tail(MosquittoResource.broker.getLogs()));
+            System.err.println("--- log of the upstream broker ---\n" + tail(upstream.getLogs()));
+            throw e;
+        }
+    }
+
+    private static String tail(String log) {
+        List<String> lines = log.lines().toList();
+        return String.join("\n", lines.subList(Math.max(0, lines.size() - 150), lines.size()));
+    }
 
     private static boolean outgoing(String topic) throws Exception {
         return crosses(MosquittoResource.broker, DEVICE, upstream, ANONYMOUS, topic);
@@ -263,6 +285,10 @@ class BridgeTest {
     @Test
     @Order(9)
     void aDisabledBridgeStaysButTheBrokerDoesNotUseIt() throws Exception {
+        withBrokerLogs(this::disableAndEnable);
+    }
+
+    private void disableAndEnable() throws Exception {
         String pid = brokerPid();
         awaitConnected("north");
         json().body(Map.of("enabled", false)).put("/api/bridges/north/enabled").then().statusCode(204);
@@ -287,7 +313,7 @@ class BridgeTest {
         json().body(Map.of("enabled", true)).put("/api/bridges/north/enabled").then().statusCode(204);
         awaitConnected("north");
         assertEquals(pid, brokerPid(), "no restart");
-        await().atMost(CONNECT).ignoreExceptions().until(() -> outgoing("moved/a"));
+        await().atMost(COMES_BACK).ignoreExceptions().until(() -> outgoing("moved/a"));
         assertFalse(outgoing("sensors/old"), "as changed");
         assertTrue(file().contains("remote_password " + PASSWORD), "the password came along");
     }
