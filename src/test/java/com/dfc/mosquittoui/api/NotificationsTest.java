@@ -217,7 +217,8 @@ class NotificationsTest {
                 put(settings(smtp.port()));
 
                 await().atMost(Duration.ofSeconds(30)).until(() -> smtp.messages.stream().anyMatch(mail -> mail.contains("bridge nowhere is disconnected")));
-                assertEquals(1, store.read(state -> state.reported.stream().filter(r -> r.name().equals("nowhere")).count()).intValue());
+                // kept only after the mail went out
+                await().atMost(Duration.ofSeconds(5)).until(() -> store.read(state -> state.reported.stream().filter(r -> r.name().equals("nowhere")).count()) == 1);
             } finally {
                 given().delete("/api/bridges/nowhere").then().statusCode(204);
                 await().atMost(Duration.ofSeconds(20)).until(() -> given().get("/api/broker/status").jsonPath().getBoolean("connected"));

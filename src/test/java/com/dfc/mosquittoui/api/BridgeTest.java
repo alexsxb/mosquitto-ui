@@ -138,20 +138,24 @@ class BridgeTest {
         void run() throws Exception;
     }
 
-    /** On a failure, the logs of both brokers, to see what the bridge did. */
+    /** On a failure, the logs of both brokers without the clients of the test itself, and the bridge file, to see what the bridge did. */
     private static void withBrokerLogs(Steps steps) throws Exception {
         try {
             steps.run();
         } catch (Exception | AssertionError e) {
-            System.err.println("--- log of the broker under test ---\n" + tail(MosquittoResource.broker.getLogs()));
-            System.err.println("--- log of the upstream broker ---\n" + tail(upstream.getLogs()));
+            System.err.println("--- log of the broker under test ---\n" + withoutNoise(MosquittoResource.broker.getLogs()));
+            System.err.println("--- log of the upstream broker ---\n" + withoutNoise(upstream.getLogs()));
+            System.err.println("--- " + FILE + " ---\n" + file());
             throw e;
         }
     }
 
-    private static String tail(String log) {
-        List<String> lines = log.lines().toList();
-        return String.join("\n", lines.subList(Math.max(0, lines.size() - 150), lines.size()));
+    /** Without the requests of the UI to dynamic security and the short connections of mosquitto_pub and mosquitto_sub. */
+    private static String withoutNoise(String log) {
+        return String.join("\n", log.lines()
+                .filter(line -> !line.contains("listClients"))
+                .filter(line -> !line.contains(" from ::1:") && !line.contains(" [::1:"))
+                .toList());
     }
 
     private static boolean outgoing(String topic) throws Exception {
