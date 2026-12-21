@@ -75,6 +75,13 @@ class DynsecApiTest {
         given().get("/api/clients").then().body("username", not(hasItem("sensor1")));
     }
 
+    /** Since Quarkus 4.0.2.1 ambiguous paths get a 400 before authentication; a plain %2F must still reach the API. */
+    @Test
+    void anEncodedSlashStillReachesTheApi() {
+        given().urlEncodingEnabled(false).get("/api/clients/no%2Fsuch").then().statusCode(404);
+        given().urlEncodingEnabled(false).get("/api/clients/..%2Fgroups").then().statusCode(400);
+    }
+
     @Test
     void changesAreLoggedWithoutTheirSecrets() {
         String secret = "a-password-nobody-may-read";

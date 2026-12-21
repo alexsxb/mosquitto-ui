@@ -9,6 +9,7 @@ import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.oneOf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -298,8 +299,9 @@ class BackupTest {
         }
 
         given().urlEncodingEnabled(false).contentType(ContentType.JSON).body(Map.of()).post(url + name + "/inspect").then().statusCode(404);
-        given().urlEncodingEnabled(false).get(url + "..%2Fbackup.json").then().statusCode(404);
-        given().urlEncodingEnabled(false).delete(url + "..%2Fbackup.json").then().statusCode(404);
+        // Since Quarkus 4.0.2.1 the encoded slash is rejected as an ambiguous path (400) before our own check (404).
+        given().urlEncodingEnabled(false).get(url + "..%2Fbackup.json").then().statusCode(oneOf(400, 404));
+        given().urlEncodingEnabled(false).delete(url + "..%2Fbackup.json").then().statusCode(oneOf(400, 404));
 
         given().urlEncodingEnabled(false).delete(url + name).then().statusCode(204);
         assertFalse(Files.exists(directory.resolve("not ours \"x\".txt")));

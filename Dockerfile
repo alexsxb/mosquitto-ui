@@ -9,8 +9,8 @@
 # Pinned by digest, so that a changed image under the same tag never ends up in a release. To take JDK updates:
 #   docker buildx imagetools inspect azul/zulu-openjdk-alpine:25-jre-headless-latest   (and 25-latest)
 # and put the new digests here.
-ARG ZULU_JDK=azul/zulu-openjdk-alpine:25-latest@sha256:fb1ef67cd3b2814b74f0ff4b8949fb0550fad3acddc268ed3415ca318b237531
-ARG ZULU_JRE=azul/zulu-openjdk-alpine:25-jre-headless-latest@sha256:af0974d32f62b5283b7972dd96ba19bc460d2452fe37679eb8ae93e9c1c8e93b
+ARG ZULU_JDK=azul/zulu-openjdk-alpine:25-latest@sha256:8494a085cc2dcf0c58a95d04c2c469b6977ca78c943f5b184627fb516b3767fe
+ARG ZULU_JRE=azul/zulu-openjdk-alpine:25-jre-headless-latest@sha256:95780461b91550747c4c95cb6323d767923ca3b1607bf2cf632d1679bd152e20
 
 # --- build -------------------------------------------------------------------------------------------------------
 FROM ${ZULU_JDK} AS build
